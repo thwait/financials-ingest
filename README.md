@@ -1,4 +1,4 @@
-# Financial Transactions Ingest
+# Financials Ingest
 
 A small Java/Spring Boot tool that ingests monthly credit card CSV exports into a local SQLite database. Built as a weekend project to learn Java, Spring Data JPA, and Maven.
 
@@ -46,7 +46,21 @@ The unique constraint means re-running the same CSV twice, or ingesting overlapp
 
 1. Clone this repo
 2. Make sure a SQLite database exists at `../data/financials.db` (relative to this project) with the `transactions` table created
-3. Run `mvn clean install`
+3. Copy `config.example.yml` to `config.yml` and fill in your own account mappings (see below)
+4. Run `mvn clean install`
+
+## Config
+
+`config.yml` holds local settings not committed to the repo, mainly the mapping from filename substrings to account names. Copy `config.example.yml` to get started:
+
+```yaml
+account-mappings:
+  mappings:
+    chase1234: chase_freedom_unlimited
+    chase5678: chase_prime_visa
+```
+
+The key is a substring to match against the CSV filename (case insensitive), the value is the `account_source` stored in the database. Add a new entry here whenever you add a card, no code changes needed.
 
 ## Usage
 
@@ -56,7 +70,7 @@ mvn spring-boot:run
 
 This opens a file picker. Select a CSV export and the app will ingest it, printing a summary of rows inserted and duplicates skipped.
 
-Account source is determined by matching known strings in the filename (see `determineAccountSource` in `IngestApplication.java`). Update that method when adding a new card or issuer.
+Account source is determined by matching the filename against `config.yml`. If no mapping matches, ingestion fails with an error rather than guessing.
 
 ## Notes
 

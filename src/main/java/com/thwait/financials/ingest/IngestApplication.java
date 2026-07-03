@@ -1,6 +1,7 @@
 package com.thwait.financials.ingest;
 
 import com.thwait.financials.ingest.service.CsvIngestService;
+import com.thwait.financials.ingest.config.AccountMappingProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -9,12 +10,14 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.io.File;
+import java.util.Map;
 
 @SpringBootApplication
 @RequiredArgsConstructor
 public class IngestApplication implements CommandLineRunner {
 
 	private final CsvIngestService csvIngestService;
+	private final AccountMappingProperties accountMappingProperties;
 
 	public static void main(String[] args) {
 		System.setProperty("java.awt.headless", "false");
@@ -41,9 +44,11 @@ public class IngestApplication implements CommandLineRunner {
 	private String determineAccountSource(String filename) {
 		String lower = filename.toLowerCase();
 
-		if (lower.contains("chase9102")) return "chase_freedom_unlimited";
-		if (lower.contains("chase5564")) return "chase_prime_visa";
-
-		throw new IllegalArgumentException("Could not determine account source from filename: " + filename);
+		return accountMappingProperties.getMappings().entrySet().stream()
+				.filter(entry -> lower.contains(entry.getKey().toLowerCase()))
+				.map(Map.Entry::getValue)
+				.findFirst()
+				.orElseThrow(() -> new IllegalArgumentException(
+						"Could not determine account source from filename: " + filename));
 	}
 }
